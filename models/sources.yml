@@ -1,0 +1,12 @@
+version: 2
+
+sources:
+  - name: raw_supply_chain
+    database: SUPPLY_CHAIN_DB
+    schema: RAW
+    tables:
+      - name: entrepots
+      - name: fournisseurs
+      - name: produits
+      - name: commandes
+      - name: logs_transport_iot

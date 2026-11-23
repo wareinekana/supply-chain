@@ -1,0 +1,14 @@
+supply_chain_dbt:
+  outputs:
+    prd:
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      database: SUPPLY_CHAIN_DB
+      private_key: "{{ env_var('SNOWFLAKE_PRIVATE_KEY') }}"
+      # private_key_passphrase: <votre_passphrase>  # À décommenter uniquement si vous avez chiffré la clé
+      role: ACCOUNTADMIN
+      schema: ANALYTICS
+      threads: 4
+      type: snowflake
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      warehouse: WH_SUPPLY_CHAIN
+  target: prd

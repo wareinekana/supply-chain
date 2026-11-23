@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: dim_entrepots
+    columns:
+      - name: entrepot_id
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_fournisseurs
+    columns:
+      - name: fournisseur_id
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_produits
+    columns:
+      - name: produit_id
+        tests:
+          - unique
+          - not_null
+
+  - name: fct_commandes_livraisons
+    columns:
+      - name: commande_id
+        tests:
+          - unique
+          - not_null
+      - name: entrepot_id
+        tests:
+          - relationships:
+              to: ref('dim_entrepots')
+              field: entrepot_id
+      - name: produit_id
+        tests:
+          - relationships:
+              to: ref('dim_produits')
+              field: produit_id

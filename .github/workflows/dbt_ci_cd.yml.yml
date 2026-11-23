@@ -1,0 +1,39 @@
+name: CI/CD dbt Supply Chain
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  dbt_build_and_test:
+    runs-on: ubuntu-latest
+
+    env:
+      SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+      SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_USER }}
+      SNOWFLAKE_PRIVATE_KEY: ${{ secrets.SNOWFLAKE_PRIVATE_KEY }}
+
+    steps:
+      - name: Récupérer le code du dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Installer dbt-snowflake
+        run: |
+          pip install --upgrade pip
+          pip install dbt-snowflake
+
+      - name: Vérifier la connexion Snowflake
+        run: dbt debug --profiles-dir .
+
+      - name: Construire les tables ANALYTICS
+        run: dbt run --profiles-dir .
+
+      - name: Valider la qualité des données
+        run: dbt test --profiles-dir .
