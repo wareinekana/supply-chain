@@ -31,10 +31,12 @@ models:
       - name: entrepot_id
         tests:
           - relationships:
-              to: ref('dim_entrepots')
-              field: entrepot_id
+              arguments: 
+                to: ref('dim_entrepots')
+                field: entrepot_id
       - name: produit_id
         tests:
           - relationships:
-              to: ref('dim_produits')
-              field: produit_id
+              arguments:
+                to: ref('dim_produits')
+                field: produit_id
