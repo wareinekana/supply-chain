@@ -1,21 +1,26 @@
-
 version: 2
 
 sources:
   - name: raw_supply_chain
+    description: "Tables brutes ingérées par Kestra depuis PostgreSQL et MinIO."
     database: SUPPLY_CHAIN_DB
     schema: RAW
     tables:
       - name: entrepots
+        description: "Référentiel brut des entrepôts logistiques."
       - name: fournisseurs
+        description: "Référentiel brut des fournisseurs."
       - name: produits
+        description: "Catalogue brut des produits et stocks."
       - name: commandes
+        description: "Historique incrémental des commandes clients."
         config:
           loaded_at_field: "TO_TIMESTAMP(date_commande)"
           freshness:
             warn_after: {count: 72, period: hour}
             error_after: {count: 30, period: day}
       - name: logs_transport_iot
+        description: "Relevés télémétriques IoT depuis MinIO."
         config:
           loaded_at_field: "TRY_TO_TIMESTAMP(timestamp_releve)"
           freshness:

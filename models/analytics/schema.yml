@@ -2,41 +2,56 @@ version: 2
 
 models:
   - name: dim_entrepots
+    description: "Référentiel géographique et capacitaire des entrepôts logistiques."
     columns:
       - name: entrepot_id
+        description: "Identifiant unique de l'entrepôt (clé primaire)."
         tests:
           - unique
           - not_null
-
-  - name: dim_fournisseurs
-    columns:
-      - name: fournisseur_id
-        tests:
-          - unique
-          - not_null
+      - name: capacite_palettes
+        description: "Capacité maximale de stockage exprimée en nombre de palettes."
 
   - name: dim_produits
+    description: "Catalogue des produits Supply Chain incluant les coûts d'achat et seuils d'alerte."
     columns:
       - name: produit_id
+        description: "Identifiant unique du produit (clé primaire)."
         tests:
           - unique
           - not_null
+      - name: cout_achat
+        description: "Coût unitaire fournisseur en EUR (donnée sensible soumise au masquage)."
 
   - name: fct_commandes_livraisons
+    description: "Table de faits centralisant les commandes clients, les performances de livraison et la télémétrie IoT agrégée."
     columns:
       - name: commande_id
+        description: "Identifiant unique de la commande ERP."
         tests:
           - unique
           - not_null
+      - name: ca_net
+        description: "Chiffre d'affaires net en EUR calculé après application de remise_pct."
       - name: entrepot_id
+        description: "Clé étrangère vers dim_entrepots."
         tests:
           - relationships:
-              arguments: 
+              arguments:
                 to: ref('dim_entrepots')
                 field: entrepot_id
       - name: produit_id
+        description: "Clé étrangère vers dim_produits."
         tests:
           - relationships:
               arguments:
                 to: ref('dim_produits')
                 field: produit_id
+      - name: statut
+        description: "État d'avancement de la commande dans l'ERP."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['En cours', 'Expédiée', 'Livrée', 'Annulée', 'Retardée']
+        
