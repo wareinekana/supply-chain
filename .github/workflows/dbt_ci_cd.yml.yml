@@ -1,13 +1,16 @@
-name: CI/CD dbt Supply Chain
+name: dbt CI/CD & Documentation
 
 on:
   push:
-    branches: [ main ]
-  pull_request:
-    branches: [ main ]
+    branches:
+      - main
+  workflow_dispatch: # Permet de lancer le workflow manuellement depuis l'onglet Actions
+
+permissions:
+  contents: write # Indispensable pour autoriser GitHub Actions à pousser sur la branche gh-pages
 
 jobs:
-  dbt_build_and_test:
+  build_test_and_deploy_docs:
     runs-on: ubuntu-latest
 
     env:
@@ -16,24 +19,36 @@ jobs:
       SNOWFLAKE_PRIVATE_KEY: ${{ secrets.SNOWFLAKE_PRIVATE_KEY }}
 
     steps:
-      - name: Récupérer le code du dépôt
+      - name: 1. Checkout du dépôt GitHub
         uses: actions/checkout@v4
 
-      - name: Installer Python
+      - name: 2. Installation de Python 3.11
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: "3.11"
 
-      - name: Installer dbt-snowflake
+      - name: 3. Installation de dbt-snowflake
         run: |
-          pip install --upgrade pip
+          python -m pip install --upgrade pip
           pip install dbt-snowflake
 
-      - name: Vérifier la connexion Snowflake
+      - name: 4. Vérification de la connexion Snowflake (dbt debug)
         run: dbt debug --profiles-dir .
 
-      - name: Construire les tables ANALYTICS
+      - name: 5. Contrôle de fraîcheur des sources
+        run: dbt source freshness --profiles-dir .
+
+      - name: 6. Exécution des modèles analytiques (dbt run)
         run: dbt run --profiles-dir .
 
-      - name: Valider la qualité des données
+      - name: 7. Exécution des tests qualité et métier (dbt test)
         run: dbt test --profiles-dir .
+
+      - name: 8. Génération du dictionnaire et du lignage (dbt docs generate)
+        run: dbt docs generate --profiles-dir .
+
+      - name: 9. Publication sur GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./target
