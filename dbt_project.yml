@@ -31,5 +31,12 @@ clean-targets:         # directories to be removed by `dbt clean`
 # files using the `{{ config(...) }}` macro.
 models:
   supply_chain_dbt:
+    # Copie automatiquement les descriptions YAML vers les tables et colonnes Snowflake
+    +persist_docs:
+      relation: true
+      columns: true
     analytics:
       +materialized: table
+      dim_produits:
+        +post-hook:
+          - "ALTER TABLE {{ this }} MODIFY COLUMN cout_achat SET MASKING POLICY SUPPLY_CHAIN_DB.ANALYTICS.MASK_COUT_ACHAT"
