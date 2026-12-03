@@ -42,7 +42,7 @@ SELECT
         WHEN c.date_livraison_reelle IS NOT NULL AND c.date_livraison_reelle <= c.date_livraison_prevue THEN 1 
         ELSE 0 
     END AS est_livre_a_temps,
-    DATEDIFF('day', c.date_commande, c.date_livraison_reelle) AS delai_livraison_jours,
+    DATEDIFF('day', c.date_commande, c.date_livraison_prevue) AS delai_livraison_jours,
     COALESCE(iot.transporteur, 'Non renseigné') AS transporteur,
     COALESCE(iot.cout_transport_total, 0) AS cout_transport_eur,
     COALESCE(iot.distance_totale_km, 0) AS distance_km,
