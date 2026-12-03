@@ -4,11 +4,11 @@
 
 create or replace transient table SUPPLY_CHAIN_DB.ANALYTICS.fct_commandes_livraisons
     
-    
-    
-    
-    
 
+    
+    
+    
+    
     as (WITH iot_par_commande AS (
     SELECT
         commande_id,

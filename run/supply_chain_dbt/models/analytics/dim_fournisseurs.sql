@@ -4,11 +4,11 @@
 
 create or replace transient table SUPPLY_CHAIN_DB.ANALYTICS.dim_fournisseurs
     
-    
-    
-    
-    
 
+    
+    
+    
+    
     as (SELECT
     fournisseur_id,
     nom AS nom_fournisseur,

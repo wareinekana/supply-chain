@@ -4,11 +4,11 @@
 
 create or replace transient table SUPPLY_CHAIN_DB.ANALYTICS.dim_produits
     
-    
-    
-    
-    
 
+    
+    
+    
+    
     as (SELECT
     produit_id,
     nom_produit,
