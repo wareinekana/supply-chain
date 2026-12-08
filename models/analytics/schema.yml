@@ -1,41 +1,131 @@
 version: 2
 
 models:
+  - name: dim_calendrier
+    description: "Dimension conforme de calendrier couvrant l'ensemble des périodes d'analyse pour toutes les tables de faits."
+    config:
+      contract:
+        enforced: true
+    meta:
+      owner: "wareine.kana@entreprise.com"
+      domain: "Gouvernance & Référentiels"
+      tier: "Gold"
+      sensitivity: "PUBLIC"
+    columns:
+      - name: date_jour
+        data_type: date
+        description: "Date calendaire au format YYYY-MM-DD (clé primaire)."
+        constraints:
+          - type: not_null
+          - type: primary_key
+        tests:
+          - unique
+          - not_null
+      - name: annee
+        data_type: number
+        description: "Année civile sur 4 chiffres."
+      - name: mois_num
+        data_type: number
+        description: "Numéro du mois dans l'année (1 à 12)."
+      - name: annee_mois
+        data_type: varchar
+        description: "Période au format YYYY-MM utilisée pour le tri chronologique dans Qlik Sense."
+      - name: mois_nom
+        data_type: varchar
+        description: "Libellé court du mois en français (Janv. à Déc.)."
+      - name: trimestre
+        data_type: varchar
+        description: "Trimestre calendaire (T1 à T4)."
+      - name: semaine_iso
+        data_type: number
+        description: "Numéro de semaine selon la norme ISO 8601."
+
   - name: dim_entrepots
     description: "Référentiel géographique et capacitaire des entrepôts logistiques."
+    meta:
+      owner: "wareine.kana@entreprise.com"
+      domain: "Supply Chain"
+      tier: "Gold"
+      sensitivity: "PUBLIC"
     columns:
       - name: entrepot_id
         description: "Identifiant unique de l'entrepôt (clé primaire)."
         tests:
           - unique
           - not_null
+      - name: ville
+        description: "Ville d'implantation de l'entrepôt."
+      - name: region
+        description: "Région administrative de l'entrepôt."
       - name: capacite_palettes
         description: "Capacité maximale de stockage exprimée en nombre de palettes."
 
   - name: dim_produits
     description: "Catalogue des produits Supply Chain incluant les coûts d'achat et seuils d'alerte."
+    meta:
+      owner: "wareine.kana@entreprise.com"
+      domain: "Supply Chain"
+      tier: "Gold"
+      sensitivity: "CONFIDENTIEL"
     columns:
       - name: produit_id
         description: "Identifiant unique du produit (clé primaire)."
         tests:
           - unique
           - not_null
+      - name: nom_produit
+        description: "Désignation commerciale du produit."
+      - name: categorie
+        description: "Famille ou catégorie produit."
       - name: cout_achat
         description: "Coût unitaire fournisseur en EUR (donnée sensible soumise au masquage)."
+        meta:
+          sensitivity: "CONFIDENTIEL"
+          masking_policy: "MASK_COUT_ACHAT"
+
+  - name: dim_fournisseurs
+    description: "Référentiel des fournisseurs partenaires et de leur pays d'origine."
+    meta:
+      owner: "wareine.kana@entreprise.com"
+      domain: "Achats & Fournisseurs"
+      tier: "Gold"
+      sensitivity: "INTERNE"
+    columns:
+      - name: fournisseur_id
+        description: "Identifiant unique du fournisseur (clé primaire)."
+        tests:
+          - unique
+          - not_null
+      - name: nom_fournisseur
+        description: "Raison sociale du fournisseur."
+      - name: pays
+        description: "Pays du siège ou d'expédition du fournisseur."
 
   - name: fct_commandes_livraisons
     description: "Table de faits centralisant les commandes clients, les performances de livraison et la télémétrie IoT agrégée."
+    meta:
+      owner: "wareine.kana@entreprise.com"
+      domain: "Supply Chain"
+      tier: "Gold"
+      sensitivity: "INTERNE"
     columns:
       - name: commande_id
         description: "Identifiant unique de la commande ERP."
         tests:
           - unique
           - not_null
-      - name: ca_net
-        description: "Chiffre d'affaires net en EUR calculé après application de remise_pct."
+      - name: date_commande
+        description: "Date de création de la commande (clé étrangère vers dim_calendrier)."
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_calendrier')
+                field: date_jour
       - name: entrepot_id
         description: "Clé étrangère vers dim_entrepots."
         tests:
+          - not_null
           - relationships:
               arguments:
                 to: ref('dim_entrepots')
@@ -43,15 +133,53 @@ models:
       - name: produit_id
         description: "Clé étrangère vers dim_produits."
         tests:
+          - not_null
           - relationships:
               arguments:
                 to: ref('dim_produits')
                 field: produit_id
+      - name: fournisseur_id
+        description: "Clé étrangère vers dim_fournisseurs."
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_fournisseurs')
+                field: fournisseur_id
+      - name: canal_vente
+        description: "Canal d'acquisition de la commande."
+      - name: client_segment
+        description: "Segment typologique du client."
       - name: statut
         description: "État d'avancement de la commande dans l'ERP."
         tests:
           - not_null
           - accepted_values:
               arguments:
-                values: ['En préparation','En transit','En cours', 'Expédiée', 'Livrée', 'Annulée', 'Retardée']
-        
+                values: ['En préparation', 'En transit', 'En cours', 'Expédiée', 'Livrée', 'Annulée', 'Retardée']
+      - name: transporteur
+        description: "Prestataire de transport en charge de l'acheminement."
+      - name: quantite
+        description: "Nombre d'unités commandées."
+      - name: ca_net
+        description: "Chiffre d'affaires net en EUR calculé après application de remise_pct."
+        meta:
+          sensitivity: "INTERNE"
+      - name: marge_brute
+        description: "Marge brute dégagée sur la commande en EUR."
+        meta:
+          sensitivity: "CONFIDENTIEL"
+      - name: cout_transport_eur
+        description: "Coût facturé par le transporteur en EUR."
+      - name: delai_livraison_jours
+        description: "Durée réelle de livraison en jours entre commande et réception."
+      - name: est_livre_a_temps
+        description: "Indicateur binaire OTD (1 = livré dans les délais, 0 = en retard)."
+        tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+      - name: retard_minutes
+        description: "Cumul des minutes de retard relevées par les capteurs logistiques."
+      - name: nb_incidents_iot
+        description: "Nombre d'alertes ou incidents télémétriques IoT enregistrés durant le trajet."
